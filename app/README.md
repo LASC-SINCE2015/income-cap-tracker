@@ -22,7 +22,17 @@ flutter build apk --release --dart-define-from-file=<設定ファイルのパス
 
 ## 署名の鍵（初回だけ）
 
-データはスマホの中だけにあるので、APK は毎回同じ鍵で署名しないと上書きで更新できず、入れ直すとデータが消えます（[design/decisions/0004](../design/decisions/0004_release_signing_key.md)）。最初に一度だけ、次のように鍵を作って GitHub に登録します。
+データはスマホの中だけにあるので、APK は毎回同じ鍵で署名しないと上書きで更新できず、入れ直すとデータが消えます（[design/decisions/0004](../design/decisions/0004_release_signing_key.md)）。最初に一度だけ、鍵を作って GitHub に登録します。
+
+### かんたんな方法（Windows・スクリプト）
+
+リポジトリ直下の PowerShell で、鍵を置くフォルダ（リポジトリの外の安全な場所）を指定して実行します。パスワードは自動で作られ、画面には出ません。鍵とパスワードのメモはそのフォルダに置かれます。gh（GitHub CLI）にログイン済みなら Secrets への登録まで行い、そうでなければ登録に使う値をファイルに書き出します。Java の keytool が必要です。
+
+```powershell
+./tools/create_signing_key.ps1 -OutDir "<鍵を置くフォルダ>"
+```
+
+### 手で行う方法
 
 1. 鍵を作る（Java の `keytool` を使います。パスワードは自分で決めて入力します。`\` は使わないでください）。
 
