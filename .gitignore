@@ -1,0 +1,15 @@
+# 家族ごとの設定（リポジトリに含めない。各自の手元の安全な場所に置く）
+family_env.json
+family_env.*.json
+!family_env.example.json
+
+# 署名の鍵（リポジトリに含めない）
+*.jks
+*.keystore
+key.properties
+
+# OS / エディタ
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

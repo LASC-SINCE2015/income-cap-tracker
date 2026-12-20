@@ -1,0 +1,70 @@
+# 静的解析・テストをして、Android のアプリ（APK）を作る。
+#
+# どのブランチに push しても動く。できた APK は、Actions の実行結果の
+# 「Artifacts」から app-release-apk としてダウンロードできる。
+#
+# android/ フォルダはまだリポジトリに入れていないので、なければ flutter create で作る
+# （既にあるファイルは上書きしない）。作った android/ も Artifacts に置くので、
+# 中身を確かめてからリポジトリに入れる。
+
+name: ビルド
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # 手元の開発環境（おうちストックと同じ版）にそろえる
+          flutter-version: 3.47.8
+          cache: true
+
+      - name: Android のフォルダを用意する
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org io.github.lascsince2015 --project-name income_cap_tracker .
+            sed -i 's/android:label="[^"]*"/android:label="扶養チェック"/' android/app/src/main/AndroidManifest.xml
+          fi
+
+      - run: flutter pub get
+
+      - name: 静的解析
+        run: flutter analyze --no-fatal-infos
+
+      - name: テスト
+        run: flutter test
+
+      - name: APK を作る
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-platform-folder
+          path: |
+            app/android
+            !app/android/.gradle
+            !app/android/app/build
