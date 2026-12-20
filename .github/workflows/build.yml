@@ -2,10 +2,6 @@
 #
 # どのブランチに push しても動く。できた APK は、Actions の実行結果の
 # 「Artifacts」から app-release-apk としてダウンロードできる。
-#
-# android/ フォルダはまだリポジトリに入れていないので、なければ flutter create で作る
-# （既にあるファイルは上書きしない）。作った android/ も Artifacts に置くので、
-# 中身を確かめてからリポジトリに入れる。
 
 name: ビルド
 
@@ -38,12 +34,26 @@ jobs:
           flutter-version: 3.47.8
           cache: true
 
-      - name: Android のフォルダを用意する
+      - name: 署名の鍵を用意する
+        # 鍵は GitHub の Secrets に置く（design/decisions/0004）。
+        # Secrets がないとき（ほかの人のフォークからのプルリクエストなど）は、デバッグ用の鍵で署名する。
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ ! -d android ]; then
-            flutter create --platforms=android --org io.github.lascsince2015 --project-name income_cap_tracker .
-            sed -i 's/android:label="[^"]*"/android:label="扶養チェック"/' android/app/src/main/AndroidManifest.xml
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice::署名の鍵が Secrets にないので、デバッグ用の鍵で署名します（上書きで更新できない APK になります）"
+            exit 0
           fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          {
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=upload-keystore.jks"
+          } > android/key.properties
 
       - run: flutter pub get
 
@@ -60,11 +70,3 @@ jobs:
         with:
           name: app-release-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-platform-folder
-          path: |
-            app/android
-            !app/android/.gradle
-            !app/android/app/build
