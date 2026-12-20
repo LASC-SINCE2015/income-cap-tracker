@@ -35,7 +35,7 @@ class MonthRecord {
   /// 額面（課税支給額）。円。
   final int amount;
 
-  /// 交通費。円。合計には含めず、別枠で記録する。
+  /// 交通費。円。目標上限額の累計に含めるかは設定で決まり、参考ラインの累計には含めない（0005）。
   final int transport;
 
   final RecordStatus status;
