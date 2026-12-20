@@ -4,6 +4,7 @@ import '../data/store.dart';
 import '../domain/calc.dart';
 import '../domain/format.dart';
 import '../domain/models.dart';
+import '../domain/presets.dart';
 import '../domain/share_text.dart';
 import '../domain/sharer.dart';
 import 'month_sheet.dart';
@@ -132,8 +133,8 @@ class _HomePageState extends State<HomePage> {
           ),
         const SizedBox(height: 12),
         Text(
-          '金額は額面（課税支給額）で入れます。交通費は別枠で記録でき、合計には含めません。'
-          '入力はこのスマホの中だけに保存されます。',
+          '金額は額面（課税支給額）で、交通費は別に入れます。'
+          '入力はこのスマホの中だけに保存されます。$presetCaution',
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
@@ -195,13 +196,19 @@ class _SummaryCard extends StatelessWidget {
                 Text('見込み ${yen(s.estimated)}'),
               ],
             ),
+            if (s.transport > 0)
+              Text(s.includesTransport
+                  ? '交通費 ${yen(s.transport)} を含みます'
+                  : '交通費 ${yen(s.transport)} は含みません',
+                  style: theme.textTheme.bodySmall),
             if (s.subRemaining != null) ...[
               const SizedBox(height: 8),
               Text(s.subRemaining! >= 0
                   ? '参考ライン ${yen(s.subLimit)} まで、あと ${yen(s.subRemaining!)}'
                   : '参考ライン ${yen(s.subLimit)} を ${yen(-s.subRemaining!)} 超過'),
+              if (s.includesTransport && s.transport > 0)
+                Text('参考ラインは交通費を除いて比べます', style: theme.textTheme.bodySmall),
             ],
-            if (s.transport > 0) Text('交通費（別枠） ${yen(s.transport)}'),
           ],
         ),
       ),
@@ -294,8 +301,25 @@ class _PaceCard extends StatelessWidget {
         ],
       );
     }
+    final showLast12 = s.year == today.year;
     return Card.filled(
-      child: Padding(padding: const EdgeInsets.all(16), child: SizedBox(width: double.infinity, child: child)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              child,
+              if (showLast12) ...[
+                const Divider(height: 24),
+                Text('直近12か月の合計 ${yen(s.last12Months)}'),
+                Text(socialInsuranceCaution, style: theme.textTheme.bodySmall),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

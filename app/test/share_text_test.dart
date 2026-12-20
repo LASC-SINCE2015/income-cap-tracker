@@ -18,13 +18,13 @@ void main() {
         .withRecord(2026, 12, const MonthRecord(amount: 80000, transport: 2000));
     final text = buildShareText(data, 2026, DateTime(2026, 12, 20));
     expect(text, startsWith('お父さんへ\n【扶養チェック】2026年のバイト収入（長女）'));
-    expect(text, contains('年間累計: 180,000円（確定 100,000円 / 見込み 80,000円）'));
-    expect(text, contains('目標上限 130万円 まで: あと 1,120,000円（13%・安全圏です）'));
-    expect(text, contains('参考ライン 123万円 まで: あと 1,050,000円'));
+    expect(text, contains('年間累計（交通費込み）: 182,000円（確定 100,000円 / 見込み 82,000円）'));
+    expect(text, contains('目標上限 130万円 まで: あと 1,118,000円（14%・安全圏です）'));
+    expect(text, contains('参考ライン 123万円 まで（交通費を除く）: あと 1,050,000円'));
     expect(text, contains('今後1ヶ月の目安: 平均 1,200,000円 以内'));
     expect(text, contains('1月 100,000円（確定） 冬休み'));
-    expect(text, contains('12月 80,000円（見込み）'));
-    expect(text, contains('交通費（別枠）: 2,000円'));
+    expect(text, contains('12月 80,000円（見込み・交通費 2,000円）'));
+    expect(text, contains('直近12か月の合計: 182,000円'));
   });
 
   test('宛名がなければ付けず、超過を伝える', () {

@@ -13,6 +13,8 @@
 | [spec/](spec/README.md) | 仕様書（何を作るか） |
 | [design/](design/decisions/README.md) | 設計の決めごと |
 | [app/](app/README.md) | Flutter アプリ本体 |
+| [testing/](testing/README.md) | 確認内容と確認結果 |
+| [tools/](tools/) | 開発用スクリプト（署名の鍵づくり） |
 
 ## ビルド
 

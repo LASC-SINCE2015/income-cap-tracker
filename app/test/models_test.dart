@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:income_cap_tracker/domain/format.dart';
 import 'package:income_cap_tracker/domain/models.dart';
+import 'package:income_cap_tracker/domain/presets.dart';
 
 void main() {
   test('保存して読み戻すと同じ内容になる', () {
@@ -39,6 +40,16 @@ void main() {
     expect(a.recordOf(2026, 1)!.amount, 10);
     expect(base.recordOf(2026, 1), isNull);
     expect(a.withRecord(2026, 1, null).recordOf(2026, 1), isNull);
+  });
+
+  test('古いデータは交通費を目標に含める設定として読む', () {
+    final p = Profile.fromJson({'name': 'a', 'targetLimit': 1});
+    expect(p.targetIncludesTransport, isTrue);
+  });
+
+  test('区分ごとの初期値', () {
+    expect(defaultLimitsFor(MemberCategory.university), (1500000, 1360000));
+    expect(defaultLimitsFor(MemberCategory.highSchool), (1300000, 1190000));
   });
 
   test('知らない区分は大学生などとして読む', () {

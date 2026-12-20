@@ -68,6 +68,7 @@ class Profile {
     required this.targetLimit,
     this.subLimit = 0,
     this.recipient = '',
+    this.targetIncludesTransport = true,
   });
 
   /// 表示名（共有する文面にも入る）。
@@ -83,12 +84,18 @@ class Profile {
   /// 共有するときの宛名（例: お父さん）。空なら宛名を付けない。
   final String recipient;
 
+  /// 目標上限額の累計に交通費を含めるか。
+  /// 社会保険（健康保険）の扶養の判定は交通費を含むので、初期値は含める。
+  /// 参考ライン（税金）の累計には、交通費を含めない。
+  final bool targetIncludesTransport;
+
   Profile copyWith({
     String? name,
     MemberCategory? category,
     int? targetLimit,
     int? subLimit,
     String? recipient,
+    bool? targetIncludesTransport,
   }) =>
       Profile(
         name: name ?? this.name,
@@ -96,6 +103,8 @@ class Profile {
         targetLimit: targetLimit ?? this.targetLimit,
         subLimit: subLimit ?? this.subLimit,
         recipient: recipient ?? this.recipient,
+        targetIncludesTransport:
+            targetIncludesTransport ?? this.targetIncludesTransport,
       );
 
   Map<String, Object> toJson() => {
@@ -104,6 +113,7 @@ class Profile {
         'targetLimit': targetLimit,
         'subLimit': subLimit,
         'recipient': recipient,
+        'targetIncludesTransport': targetIncludesTransport,
       };
 
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
@@ -112,6 +122,8 @@ class Profile {
         targetLimit: _toInt(json['targetLimit']),
         subLimit: _toInt(json['subLimit']),
         recipient: (json['recipient'] as String?) ?? '',
+        targetIncludesTransport:
+            (json['targetIncludesTransport'] as bool?) ?? true,
       );
 }
 

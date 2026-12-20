@@ -61,13 +61,35 @@ void main() {
       expect(s.monthlyPace, (1300000 - 90000) ~/ 2);
     });
 
-    test('交通費は合計に含めない', () {
+    test('交通費は目標の累計に含め、参考ラインの累計からは除く', () {
       final d = withMonths({
         3: const MonthRecord(amount: 70000, transport: 5000, status: RecordStatus.confirmed),
       });
       final s = summarize(d, 2026, DateTime(2026, 12, 1));
-      expect(s.total, 70000);
+      expect(s.total, 75000);
+      expect(s.taxTotal, 70000);
       expect(s.transport, 5000);
+      expect(s.remaining, 1300000 - 75000);
+      expect(s.subRemaining, 1230000 - 70000);
+    });
+
+    test('交通費を含めない設定なら、目標の累計からも除く', () {
+      final d = AppData(
+        profile: profile.copyWith(targetIncludesTransport: false),
+      ).withRecord(2026, 3,
+          const MonthRecord(amount: 70000, transport: 5000, status: RecordStatus.confirmed));
+      final s = summarize(d, 2026, DateTime(2026, 12, 1));
+      expect(s.total, 70000);
+      expect(s.taxTotal, 70000);
+    });
+
+    test('直近12か月は年をまたいで数える', () {
+      final d = AppData(profile: profile)
+          .withRecord(2025, 2, const MonthRecord(amount: 10000)) // 13か月前なので数えない
+          .withRecord(2025, 3, const MonthRecord(amount: 20000))
+          .withRecord(2026, 2, const MonthRecord(amount: 30000, transport: 1000));
+      final s = summarize(d, 2026, DateTime(2026, 2, 15));
+      expect(s.last12Months, 51000);
     });
 
     test('上限を超えると超過になり、目安はマイナスになる', () {

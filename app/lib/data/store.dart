@@ -6,22 +6,24 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/models.dart';
+import '../domain/presets.dart';
 
 /// 初めて開いたときの設定。ビルド時に `--dart-define-from-file` で家族ごとの
 /// 設定ファイル（family_env.json）を渡すと、その値から始まる。
-/// 渡さなければ、下の初期値から始まる。
-Profile initialProfile() => Profile(
-      name: const String.fromEnvironment('MEMBER_NAME', defaultValue: 'わたし'),
-      category: MemberCategory.parse(
-          const String.fromEnvironment('CATEGORY', defaultValue: 'university')),
-      targetLimit: int.tryParse(const String.fromEnvironment('TARGET_LIMIT',
-              defaultValue: '1300000')) ??
-          1300000,
-      subLimit: int.tryParse(const String.fromEnvironment('SUB_LIMIT',
-              defaultValue: '1230000')) ??
-          0,
-      recipient: const String.fromEnvironment('RECIPIENT'),
-    );
+/// 上限額を渡さなければ、区分ごとの初期値（presets.dart）から始まる。
+Profile initialProfile() {
+  final category = MemberCategory.parse(
+      const String.fromEnvironment('CATEGORY', defaultValue: 'university'));
+  final (target, sub) = defaultLimitsFor(category);
+  return Profile(
+    name: const String.fromEnvironment('MEMBER_NAME', defaultValue: 'わたし'),
+    category: category,
+    targetLimit:
+        int.tryParse(const String.fromEnvironment('TARGET_LIMIT')) ?? target,
+    subLimit: int.tryParse(const String.fromEnvironment('SUB_LIMIT')) ?? sub,
+    recipient: const String.fromEnvironment('RECIPIENT'),
+  );
+}
 
 /// 保存先。テストでは差し替える。
 abstract class DataStore {

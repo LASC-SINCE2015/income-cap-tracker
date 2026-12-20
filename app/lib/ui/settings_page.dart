@@ -21,6 +21,7 @@ class _SettingsPageState extends State<SettingsPage> {
       text: widget.initial.subLimit > 0 ? widget.initial.subLimit.toString() : '');
   late final _recipient = TextEditingController(text: widget.initial.recipient);
   late MemberCategory _category = widget.initial.category;
+  late bool _includeTransport = widget.initial.targetIncludesTransport;
   String? _error;
 
   @override
@@ -66,6 +67,7 @@ class _SettingsPageState extends State<SettingsPage> {
       targetLimit: target,
       subLimit: int.tryParse(_sub.text.trim()) ?? 0,
       recipient: _recipient.text.trim(),
+      targetIncludesTransport: _includeTransport,
     ));
   }
 
@@ -97,7 +99,18 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
             onChanged: (c) => setState(() => _category = c ?? _category),
           ),
-          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => setState(() {
+                final (t, s) = defaultLimitsFor(_category);
+                _target.text = t.toString();
+                _sub.text = s.toString();
+              }),
+              child: const Text('上限額を区分の初期値にする'),
+            ),
+          ),
+          const SizedBox(height: 8),
           _LimitField(
             controller: _target,
             label: '目標上限額（絶対に超えたくない額）',
@@ -113,6 +126,13 @@ class _SettingsPageState extends State<SettingsPage> {
             onPick: () => _pickPreset(_sub),
           ),
           const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('目標上限額は交通費を含めて比べる'),
+            subtitle: const Text('健康保険の扶養は交通費を含めて判定されます。参考ラインは交通費を除いて比べます。'),
+            value: _includeTransport,
+            onChanged: (v) => setState(() => _includeTransport = v),
+          ),
           Text(presetCaution, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
           TextField(

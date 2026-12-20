@@ -156,7 +156,7 @@ class _MonthSheetState extends State<MonthSheet> {
               keyboardType: TextInputType.number,
               inputFormatters: digitsOnly,
               decoration: const InputDecoration(
-                labelText: '交通費（別枠・合計に含めない）',
+                labelText: '交通費',
                 suffixText: '円',
                 border: OutlineInputBorder(),
               ),
