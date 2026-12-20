@@ -36,6 +36,9 @@ void main() {
     await tester.tap(find.byKey(const Key('save-month')));
     await tester.pumpAndSettle();
 
+    // 月を探すために下へスクロールしたので、上に戻してから残りを確かめる
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
     expect(find.text('1,000,000円'), findsOneWidget);
     final saved = await store.load();
     expect(saved.recordOf(2026, 1)!.amount, 300000);
