@@ -2,6 +2,8 @@
 #
 # どのブランチに push しても動く。できた APK は、Actions の実行結果の
 # 「Artifacts」から app-release-apk としてダウンロードできる。
+# master のビルドで、固定の鍵で署名できたときは、Releases の「apk-latest」にも置く
+# （design/decisions/0006）。
 
 name: ビルド
 
@@ -11,7 +13,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # Releases に APK を置くため（master のビルドだけが使う）
+  contents: write
 
 jobs:
   build:
@@ -68,9 +71,23 @@ jobs:
         run: flutter test
 
       - name: APK を作る
-        run: flutter build apk --release
+        # 更新できるように、ビルド番号（versionCode）を実行のたびに増やす
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Releases に置く
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && hashFiles('app/android/key.properties') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk income-cap-tracker.apk
+          version=$(sed -n 's/^version: *//p' pubspec.yaml | cut -d+ -f1)
+          notes="扶養チェック ${version}（ビルド ${GITHUB_RUN_NUMBER}、コミット ${GITHUB_SHA::7}）の Android アプリです。
+          スマホで income-cap-tracker.apk をダウンロードして開くと入れられます。前の版の上から入れると、データはそのまま残ります。"
+          gh release delete apk-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create apk-latest income-cap-tracker.apk \
+            --target "$GITHUB_SHA" --title "扶養チェック 最新版" --notes "$notes" --latest

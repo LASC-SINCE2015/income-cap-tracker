@@ -16,6 +16,12 @@
 | [testing/](testing/README.md) | 確認内容と確認結果 |
 | [tools/](tools/) | 開発用スクリプト（署名の鍵づくり） |
 
+## ダウンロード
+
+Android のスマホで次のリンクを開くと、最新版の APK（income-cap-tracker.apk）がダウンロードされます。開いて入れてください（初めてのときは、提供元不明のアプリの許可を求められます）。
+
+https://github.com/LASC-SINCE2015/income-cap-tracker/releases/latest/download/income-cap-tracker.apk
+
 ## ビルド
 
-push すると GitHub Actions（[.github/workflows/build.yml](.github/workflows/build.yml)）が静的解析・テストをして、Android の APK を作ります。実行結果の Artifacts から `app-release-apk` をダウンロードして、Android のスマホに入れて使えます。
+push すると GitHub Actions（[.github/workflows/build.yml](.github/workflows/build.yml)）が静的解析・テストをして、Android の APK を作ります。master のビルドは、固定の鍵で署名して Releases に置きます（[design/decisions/0006](design/decisions/0006_apk_on_releases.md)）。
